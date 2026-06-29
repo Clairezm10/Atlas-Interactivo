@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Interactivo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" /> 
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('inicio')">
+    <div class="nav-logo">🌍</div>
+    <span class="nav-title">Atlas Interactivo</span>
+  </a>
+  <div class="nav-links">
+    <button id="nav-inicio"    onclick="showPage('inicio')"    class="active">Inicio</button>
+    <button id="nav-mapa"      onclick="showPage('mapa')">Mapa</button>
+    <button id="nav-buscador"  onclick="showPage('buscador')">Buscador</button>
+    <button id="nav-quiz"      onclick="showPage('quiz')">Quiz</button>
+  </div>
+</nav>
+
+<!-- ── INICIO ── -->
+<section id="page-inicio" class="page active">
+  <div class="hero">
+    <div class="hero-globe">🌍</div>
+    <h1>Atlas <span>Interactivo</span></h1>
+    <p>Explora países, culturas e historia del mundo.<br>Descubre datos, capitales y mucho más.</p>
+    <button class="btn-primary" onclick="showPage('buscador')">Comenzar</button>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">195</div><div class="stat-l">Países</div></div>
+      <div class="stat"><div class="stat-n">7</div><div class="stat-l">Continentes</div></div>
+      <div class="stat"><div class="stat-n">7K+</div><div class="stat-l">Idiomas</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAPA ── -->
+<section id="page-mapa" class="page">
+  <div class="map-sidebar">
+    <h2>Mapa</h2>
+    <p class="sub">Selecciona un país</p>
+
+    <div class="country-select-wrap">
+      <label>País</label>
+      <select id="map-select" onchange="selectCountryFromMap(this.value)">
+        <option value="">— Elige un país —</option>
+        <option value="mexico">México</option>
+        <option value="usa">Estados Unidos</option>
+        <option value="brazil">Brasil</option>
+        <option value="argentina">Argentina</option>
+        <option value="colombia">Colombia</option>
+        <option value="peru">Perú</option>
+        <option value="chile">Chile</option>
+        <option value="venezuela">Venezuela</option>
+        <option value="ecuador">Ecuador</option>
+        <option value="bolivia">Bolivia</option>
+        <option value="elsalvador">El Salvador</option>
+        <option value="guatemala">Guatemala</option>
+        <option value="honduras">Honduras</option>
+        <option value="nicaragua">Nicaragua</option>
+        <option value="costarica">Costa Rica</option>
+        <option value="panama">Panamá</option>
+        <option value="cuba">Cuba</option>
+        <option value="spain">España</option>
+        <option value="france">Francia</option>
+        <option value="germany">Alemania</option>
+        <option value="italy">Italia</option>
+        <option value="uk">Reino Unido</option>
+        <option value="portugal">Portugal</option>
+        <option value="japan">Japón</option>
+        <option value="china">China</option>
+        <option value="russia">Rusia</option>
+        <option value="india">India</option>
+        <option value="canada">Canadá</option>
+        <option value="australia">Australia</option>
+        <option value="egypt">Egipto</option>
+        <option value="southafrica">Sudáfrica</option>
+      </select>
+    </div>
+
+    <div class="info-card" id="map-info-card">
+      <p class="info-placeholder">Selecciona un país para ver su información.</p>
+    </div>
+  </div>
+
+  <div class="map-area">
+    <div class="world-map-container" id="world-map">
+      <!-- Simplified SVG world map using OpenStreetMap embed -->
+      <iframe
+        id="map-iframe"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=-180,-85,180,85&layer=mapnik"
+        title="Mapa del mundo"
+        style="pointer-events:none;"
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ── BUSCADOR ── -->
+<section id="page-buscador" class="page">
+  <div class="search-container">
+    <h2>Buscador</h2>
+    <div class="search-bar">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Ej: El Salvador, Japón, Francia…"
+        onkeydown="if(event.key==='Enter') doSearch()"
+      />
+      <button class="btn-search" onclick="doSearch()">Buscar</button>
+    </div>
+
+    <div class="loading-spinner" id="search-loading">
+      <div class="spinner"></div>
+      <p>Buscando información…</p>
+    </div>
+
+    <div class="search-result" id="search-result">
+      <div class="result-header">
+        <span class="result-flag" id="res-flag"></span>
+        <div>
+          <div class="result-name" id="res-name"></div>
+        </div>
+      </div>
+      <div class="result-grid">
+        <div class="result-field"><label>Capital</label><span id="res-capital"></span></div>
+        <div class="result-field"><label>Idioma oficial</label><span id="res-idioma"></span></div>
+        <div class="result-field"><label>Población</label><span id="res-poblacion"></span></div>
+        <div class="result-field"><label>Continente</label><span id="res-continente"></span></div>
+      </div>
+      <div class="result-historia">
+        <label>Historia</label>
+        <p id="res-historia"></p>
+      </div>
+    </div>
+
+    <div class="search-empty" id="search-empty">
+      No se encontró información para ese país. Intenta con otro nombre.
+    </div>
+  </div>
+</section>
+
+<!-- ── QUIZ ── -->
+<section id="page-quiz" class="page">
+  <div class="quiz-container">
+    <h2>Quiz</h2>
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quiz-progress" style="width:10%"></div>
+    </div>
+
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-meta" id="quiz-meta">Pregunta 1 de 10</div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="btn-quiz" id="btn-responder" onclick="handleQuizAction()">Responder</button>
+    </div>
+
+    <div class="quiz-result-screen" id="quiz-result-screen">
+      <div class="result-emoji" id="quiz-emoji"></div>
+      <h3 id="quiz-result-title"></h3>
+      <p id="quiz-result-msg"></p>
+      <button class="btn-primary" onclick="startQuiz()">Jugar de nuevo</button>
+    </div>
+
+    <div class="quiz-score">
+      <span class="score-label">Puntaje</span>
+      <span class="score-value" id="quiz-score-display">0 / 10</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ══════════════════════════════
+   NAVIGATION
+══════════════════════════════ */
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  if (page === 'quiz' && !quizStarted) startQuiz();
+}
+
+/* ══════════════════════════════
+   DATA
+══════════════════════════════ */
+const COUNTRIES = {
+  "el salvador": {
+    name: "El Salvador", flag: "🇸🇻", capital: "San Salvador",
+    idioma: "Español", poblacion: "6.5 millones", continente: "América Central",
+    historia: "El Salvador, conocido como 'el Pulgarcito de América', fue habitado por los mayas y pipiles antes de la colonización española en 1524. Obtuvo su independencia en 1821 y formó parte de la República Federal de Centroamérica. En el siglo XX vivió una devastadora guerra civil (1979–1992). Hoy es un país en desarrollo con creciente relevancia en Centroamérica."
+  },
+  "mexico": {
+    name: "México", flag: "🇲🇽", capital: "Ciudad de México",
+    idioma: "Español", poblacion: "130 millones", continente: "América del Norte",
+    historia: "Hogar de las civilizaciones azteca y maya, México fue conquistado por España en 1521. Logró su independencia en 1821 y vivió revoluciones y reformas que moldearon su identidad actual. Es una potencia latinoamericana con una rica herencia cultural y gastronómica reconocida por la UNESCO."
+  },
+  "estados unidos": {
+    name: "Estados Unidos", flag: "🇺🇸", capital: "Washington D.C.",
+    idioma: "Inglés", poblacion: "335 millones", continente: "América del Norte",
+    historia: "Las 13 colonias británicas declararon su independencia en 1776. Tras una guerra civil (1861–1865), el país se expandió y se convirtió en la principal potencia mundial del siglo XX. Su influencia política, económica y cultural es global."
+  },
+  "brazil": {
+    name: "Brasil", flag: "🇧🇷", capital: "Brasilia",
+    idioma: "Portugués", poblacion: "215 millones", continente: "América del Sur",
+    historia: "Colonizado por Portugal en 1500, Brasil es el mayor país de América Latina. Proclamó su independencia en 1822 y abolió la esclavitud en 1888. Es conocido por el Amazonas, su biodiversidad y el carnaval. Hoy es una de las mayores economías del mundo."
+  },
+  "argentina": {
+    name: "Argentina", flag: "🇦🇷", capital: "Buenos Aires",
+    idioma: "Español", poblacion: "46 millones", continente: "América del Sur",
+    historia: "Argentina declaró su independencia en 1816. Su historia está marcada por inmigraciones europeas, dictaduras militares (1976–1983) y una rica tradición cultural, entre ellas el tango declarado Patrimonio de la Humanidad. Es el segundo país más grande de América Latina."
+  },
+  "japón": {
+    name: "Japón", flag: "🇯🇵", capital: "Tokio",
+    idioma: "Japonés", poblacion: "125 millones", continente: "Asia",
+    historia: "Japón, archipiélago del este asiático, fue gobernado por emperadores y samuráis durante siglos. Tras la apertura forzada del siglo XIX y su derrota en la Segunda Guerra Mundial, se reconstruyó como una de las economías más avanzadas del mundo, líder en tecnología y cultura popular."
+  },
+  "china": {
+    name: "China", flag: "🇨🇳", capital: "Pekín",
+    idioma: "Mandarín", poblacion: "1.4 mil millones", continente: "Asia",
+    historia: "Una de las civilizaciones más antiguas del mundo, China tiene más de 5,000 años de historia continua. La Gran Muralla, la seda y la pólvora son algunos de sus legados. Desde 1949 es la República Popular China y hoy es la segunda economía mundial."
+  },
+  "españa": {
+    name: "España", flag: "🇪🇸", capital: "Madrid",
+    idioma: "Español", poblacion: "47 millones", continente: "Europa",
+    historia: "España fue potencia mundial durante los siglos XV–XVII, conquistando y colonizando gran parte de América. Tras la dictadura de Franco (1939–1975), se convirtió en democracia y se unió a la Unión Europea en 1986. Es célebre por su arte, gastronomía y arquitectura."
+  },
+  "francia": {
+    name: "Francia", flag: "🇫🇷", capital: "París",
+    idioma: "Francés", poblacion: "68 millones", continente: "Europa",
+    historia: "Cuna de la Revolución Francesa (1789), Francia forjó los ideales de libertad, igualdad y fraternidad. Napoleón expandió su influencia por Europa. Hoy es miembro fundador de la Unión Europea y permanente del Consejo de Seguridad de la ONU."
+  },
+  "alemania": {
+    name: "Alemania", flag: "🇩🇪", capital: "Berlín",
+    idioma: "Alemán", poblacion: "84 millones", continente: "Europa",
+    historia: "Unificada en 1871, Alemania fue protagonista de las dos guerras mundiales. Tras la derrota en 1945, fue dividida en Este y Oeste durante la Guerra Fría. La reunificación en 1990 la convirtió en la mayor economía de Europa y líder en industria y tecnología."
+  },
+  "italia": {
+    name: "Italia", flag: "🇮🇹", capital: "Roma",
+    idioma: "Italiano", poblacion: "59 millones", continente: "Europa",
+    historia: "Cuna del Imperio Romano y del Renacimiento, Italia ha sido el centro cultural de Occidente. Unificada en 1861, sufrió el fascismo de Mussolini y la Segunda Guerra Mundial. Hoy es famosa por su arte, gastronomía, moda y arquitectura histórica."
+  },
+  "reino unido": {
+    name: "Reino Unido", flag: "🇬🇧", capital: "Londres",
+    idioma: "Inglés", poblacion: "67 millones", continente: "Europa",
+    historia: "El Imperio Británico fue el mayor de la historia. La Revolución Industrial (siglo XVIII) transformó el mundo. Tras el Brexit (2020), el Reino Unido dejó la Unión Europea. Es referente mundial en democracia, ciencia y cultura."
+  },
+  "canada": {
+    name: "Canadá", flag: "🇨🇦", capital: "Ottawa",
+    idioma: "Inglés y Francés", poblacion: "38 millones", continente: "América del Norte",
+    historia: "Habitado por pueblos indígenas, Canadá fue colonizado por Francia y Gran Bretaña. Obtuvo plena independencia en 1982. Es el segundo país más grande del mundo por superficie y es reconocido por su política de multiculturalismo y calidad de vida."
+  },
+  "india": {
+    name: "India", flag: "🇮🇳", capital: "Nueva Delhi",
+    idioma: "Hindi e Inglés", poblacion: "1.4 mil millones", continente: "Asia",
+    historia: "Una de las civilizaciones más antiguas, India fue colonizada por Gran Bretaña hasta su independencia en 1947, liderada por Gandhi. Es la democracia más grande del mundo, con una diversidad de culturas, idiomas y religiones sin igual. Hoy es una potencia tecnológica emergente."
+  },
+  "australia": {
+    name: "Australia", flag: "🇦🇺", capital: "Canberra",
+    idioma: "Inglés", poblacion: "26 millones", continente: "Oceanía",
+    historia: "Habitada por aborígenes hace más de 50,000 años, fue colonizada por Gran Bretaña en 1788. Se federó en 1901. Es uno de los países con mayor calidad de vida del mundo, conocido por su fauna única, el Outback y la Gran Barrera de Coral."
+  },
+  "egipto": {
+    name: "Egipto", flag: "🇪🇬", capital: "El Cairo",
+    idioma: "Árabe", poblacion: "105 millones", continente: "África",
+    historia: "Una de las civilizaciones más antiguas del mundo, Egipto fue hogar de los faraones y las pirámides durante milenios. Dominado por griegos, romanos y árabes, fue parte del Imperio Otomano y colonia británica. Se independizó en 1952 y hoy es el país más poblado del mundo árabe."
+  },
+  "rusia": {
+    name: "Rusia", flag: "🇷🇺", capital: "Moscú",
+    idioma: "Ruso", poblacion: "144 millones", continente: "Europa/Asia",
+    historia: "El mayor país del mundo en superficie, Rusia fue el núcleo del Imperio Ruso y la Unión Soviética. La Revolución de 1917 instauró el comunismo. Tras la caída de la URSS (1991), se convirtió en la Federación Rusa. Es potencia nuclear y permanente del Consejo de Seguridad de la ONU."
+  },
+  "guatemala": {
+    name: "Guatemala", flag: "🇬🇹", capital: "Ciudad de Guatemala",
+    idioma: "Español", poblacion: "17 millones", continente: "América Central",
+    historia: "Corazón de la civilización maya, Guatemala fue colonizada por España en el siglo XVI. Independiente desde 1821, vivió una larga guerra civil (1960–1996). Hoy conserva una rica herencia indígena maya y es conocida por el lago Atitlán y Antigua Guatemala."
+  },
+  "honduras": {
+    name: "Honduras", flag: "🇭🇳", capital: "Tegucigalpa",
+    idioma: "Español", poblacion: "10 millones", continente: "América Central",
+    historia: "Honduras fue parte del Imperio Maya y luego de la Nueva España. Independiente desde 1821, su historia reciente estuvo marcada por dictaduras e intervenciones extranjeras. Alberga las ruinas mayas de Copán, reconocidas Patrimonio de la Humanidad."
+  },
+  "nicaragua": {
+    name: "Nicaragua", flag: "🇳🇮", capital: "Managua",
+    idioma: "Español", poblacion: "7 millones", continente: "América Central",
+    historia: "Colonizada por España, Nicaragua independizó en 1821. El siglo XX fue turbulento con la dictadura Somoza y la revolución sandinista (1979). Es el país más grande de Centroamérica y el lago Nicaragua es el mayor de la región."
+  },
+  "costa rica": {
+    name: "Costa Rica", flag: "🇨🇷", capital: "San José",
+    idioma: "Español", poblacion: "5 millones", continente: "América Central",
+    historia: "Único país latinoamericano sin ejército desde 1948, Costa Rica es modelo de democracia y ecologismo. Es conocida por su biodiversidad, con más del 25% de su territorio protegido, y su alto índice de desarrollo humano."
+  },
+  "panama": {
+    name: "Panamá", flag: "🇵🇦", capital: "Ciudad de Panamá",
+    idioma: "Español", poblacion: "4 millones", continente: "América Central",
+    historia: "Cruce natural entre dos océanos, Panamá fue clave en el comercio colonial. Se separó de Colombia en 1903 con apoyo de EE.UU. El Canal de Panamá, inaugurado en 1914, es una de las obras de ingeniería más importantes de la historia."
+  },
+  "cuba": {
+    name: "Cuba", flag: "🇨🇺", capital: "La Habana",
+    idioma: "Español", poblacion: "11 millones", continente: "América del Norte",
+    historia: "Última colonia española en América, Cuba obtuvo su independencia en 1898. La Revolución liderada por Fidel Castro en 1959 instauró un gobierno socialista que persiste hoy. Conocida por su música, tabaco y arquitectura colonial, vive bajo un embargo económico estadounidense desde 1962."
+  },
+  "colombia": {
+    name: "Colombia", flag: "🇨🇴", capital: "Bogotá",
+    idioma: "Español", poblacion: "52 millones", continente: "América del Sur",
+    historia: "Colombia declaró su independencia de España en 1810. Durante el siglo XX fue azotada por conflictos armados y el narcotráfico. En los últimos años ha vivido un proceso de paz histórico. Es el único país de América del Sur con costas en ambos océanos."
+  },
+  "peru": {
+    name: "Perú", flag: "🇵🇪", capital: "Lima",
+    idioma: "Español", poblacion: "33 millones", continente: "América del Sur",
+    historia: "Cuna del Imperio Inca, Perú fue conquistado por España en 1532. Independiente desde 1821, hoy conserva un patrimonio cultural extraordinario. Machu Picchu es reconocida como una de las maravillas del mundo moderno."
+  },
+  "chile": {
+    name: "Chile", flag: "🇨🇱", capital: "Santiago",
+    idioma: "Español", poblacion: "19 millones", continente: "América del Sur",
+    historia: "Independiente desde 1818, Chile es conocido por su geografía extrema: el desierto de Atacama al norte y la Patagonia al sur. Vivió la dictadura de Pinochet (1973–1990) y desde entonces se consolida como una de las economías más estables de Latinoamérica."
+  },
+  "venezuela": {
+    name: "Venezuela", flag: "🇻🇪", capital: "Caracas",
+    idioma: "Español", poblacion: "30 millones", continente: "América del Sur",
+    historia: "Venezuela, tierra del libertador Simón Bolívar, declaró su independencia en 1811. Fue uno de los mayores exportadores de petróleo del mundo. Desde los años 2000 atraviesa una grave crisis política y económica que ha provocado una de las mayores migraciones de la historia latinoamericana."
+  },
+  "ecuador": {
+    name: "Ecuador", flag: "🇪🇨", capital: "Quito",
+    idioma: "Español", poblacion: "18 millones", continente: "América del Sur",
+    historia: "Ecuador, cuyo nombre viene de la línea equinoccial, es hogar de las Islas Galápagos, que inspiraron la teoría de la evolución de Darwin. Independiente desde 1830, posee una megadiversidad biológica y cultural, con una fuerte presencia indígena."
+  },
+  "bolivia": {
+    name: "Bolivia", flag: "🇧🇴", capital: "Sucre / La Paz",
+    idioma: "Español", poblacion: "12 millones", continente: "América del Sur",
+    historia: "Bolivia, la nación más alta del mundo, fue el corazón del Imperio Inca. Independiente desde 1825, fue nombrada en honor a Simón Bolívar. Posee el Salar de Uyuni, el mayor desierto de sal del planeta."
+  },
+  "portugal": {
+    name: "Portugal", flag: "🇵🇹", capital: "Lisboa",
+    idioma: "Portugués", poblacion: "10 millones", continente: "Europa",
+    historia: "Portugal fue la primera potencia marítima moderna. Vasco da Gama abrió la ruta a la India en 1498 y Pedro Álvares Cabral llegó a Brasil en 1500. Tras décadas de dictadura, la Revolución de los Claveles (1974) restauró la democracia."
+  },
+  "sudáfrica": {
+    name: "Sudáfrica", flag: "🇿🇦", capital: "Pretoria",
+    idioma: "11 idiomas oficiales", poblacion: "60 millones", continente: "África",
+    historia: "Sudáfrica vivió el apartheid, un sistema de segregación racial que duró hasta 1994. Nelson Mandela, tras 27 años en prisión, se convirtió en su primer presidente democrático. Es la economía más industrializada de África."
+  }
+};
+
+/* ══════════════════════════════
+   MAPA
+══════════════════════════════ */
+const MAP_KEYS = {
+  mexico: "méxico", usa: "estados unidos", brazil: "brazil",
+  argentina: "argentina", colombia: "colombia", peru: "peru",
+  chile: "chile", venezuela: "venezuela", ecuador: "ecuador",
+  bolivia: "bolivia", elsalvador: "el salvador", guatemala: "guatemala",
+  honduras: "honduras", nicaragua: "nicaragua", costarica: "costa rica",
+  panama: "panama", cuba: "cuba", spain: "españa", france: "francia",
+  germany: "alemania", italy: "italia", uk: "reino unido",
+  portugal: "portugal", japan: "japón", china: "china",
+  russia: "rusia", india: "india", canada: "canada",
+  australia: "australia", egypt: "egipto", southafrica: "sudáfrica"
+};
+
+const MAP_COORDS = {
+  mexico: [19.43, -99.13, 6], usa: [38.9, -77.0, 4], brazil: [-15.78, -47.93, 4],
+  argentina: [-34.6, -58.4, 4], colombia: [4.71, -74.07, 5], peru: [-12.05, -77.04, 5],
+  chile: [-33.45, -70.67, 4], venezuela: [10.48, -66.88, 5], ecuador: [-0.22, -78.51, 6],
+  bolivia: [-16.5, -68.15, 5], elsalvador: [13.7, -89.2, 8], guatemala: [14.64, -90.51, 7],
+  honduras: [14.1, -87.21, 7], nicaragua: [12.14, -86.28, 7], costarica: [9.93, -84.08, 8],
+  panama: [8.99, -79.52, 8], cuba: [23.13, -82.38, 7], spain: [40.42, -3.7, 6],
+  france: [48.86, 2.35, 6], germany: [52.52, 13.4, 6], italy: [41.9, 12.49, 6],
+  uk: [51.51, -0.13, 6], portugal: [38.72, -9.14, 7], japan: [35.68, 139.69, 6],
+  china: [39.9, 116.39, 4], russia: [55.75, 37.62, 3], india: [28.6, 77.2, 5],
+  canada: [45.42, -75.69, 4], australia: [-35.28, 149.13, 4], egypt: [30.06, 31.25, 6],
+  southafrica: [-25.74, 28.19, 5]
+};
+
+function selectCountryFromMap(key) {
+  if (!key) {
+    document.getElementById('map-info-card').innerHTML = '<p class="info-placeholder">Selecciona un país para ver su información.</p>';
+    return;
+  }
+  const dataKey = MAP_KEYS[key];
+  const data = COUNTRIES[dataKey];
+  const coords = MAP_COORDS[key];
+
+  if (coords) {
+    const [lat, lon, zoom] = coords;
+    document.getElementById('map-iframe').src =
+      `https://www.openstreetmap.org/export/embed.html?bbox=${lon-20},${lat-15},${lon+20},${lat+15}&layer=mapnik&marker=${lat},${lon}`;
+  }
+
+  if (data) {
+    document.getElementById('map-info-card').innerHTML = `
+      <span class="country-flag">${data.flag}</span>
+      <div class="country-name">${data.name}</div>
+      <div class="info-row">
+        <div class="info-item"><label>Capital</label><span>${data.capital}</span></div>
+        <div class="info-item"><label>Idioma</label><span>${data.idioma}</span></div>
+        <div class="info-item"><label>Población</label><span>${data.poblacion}</span></div>
+        <div class="info-item"><label>Continente</label><span>${data.continente}</span></div>
+      </div>`;
+  }
+}
+
+/* ══════════════════════════════
+   BUSCADOR
+══════════════════════════════ */
+function doSearch() {
+  const raw = document.getElementById('search-input').value.trim().toLowerCase();
+  const result = document.getElementById('search-result');
+  const empty  = document.getElementById('search-empty');
+  const loading = document.getElementById('search-loading');
+
+  result.classList.remove('visible');
+  empty.classList.remove('visible');
+  loading.classList.add('visible');
+
+  setTimeout(() => {
+    loading.classList.remove('visible');
+    const data = COUNTRIES[raw];
+    if (data) {
+      document.getElementById('res-flag').textContent      = data.flag;
+      document.getElementById('res-name').textContent      = data.name;
+      document.getElementById('res-capital').textContent   = data.capital;
+      document.getElementById('res-idioma').textContent    = data.idioma;
+      document.getElementById('res-poblacion').textContent = data.poblacion;
+      document.getElementById('res-continente').textContent= data.continente;
+      document.getElementById('res-historia').textContent  = data.historia;
+      result.classList.add('visible');
+    } else {
+      empty.classList.add('visible');
+    }
+  }, 700);
+}
+
+/* ══════════════════════════════
+   QUIZ
+══════════════════════════════ */
+const QUIZ_Q = [
+  { q: "¿Cuál es la capital de Japón?",        opts: ["Tokio","Osaka","Kioto"],          ans: 0 },
+  { q: "¿Cuál es el idioma oficial de Brasil?", opts: ["Español","Portugués","Inglés"],   ans: 1 },
+  { q: "¿En qué continente está Egipto?",       opts: ["Asia","Europa","África"],         ans: 2 },
+  { q: "¿Cuál es la capital de Francia?",       opts: ["Lyon","Marsella","París"],        ans: 2 },
+  { q: "¿Cuál es el país más grande del mundo por superficie?", opts: ["China","Rusia","Canadá"], ans: 1 },
+  { q: "¿Cuál es la capital de El Salvador?",   opts: ["San Miguel","Santa Ana","San Salvador"], ans: 2 },
+  { q: "¿En qué año declaró México su independencia?", opts: ["1810","1821","1776"],      ans: 1 },
+  { q: "¿Cuál es el país más poblado del mundo?", opts: ["India","China","Estados Unidos"], ans: 0 },
+  { q: "¿Cuál es la capital de Australia?",     opts: ["Sídney","Melbourne","Canberra"],  ans: 2 },
+  { q: "¿Quién fue el primer presidente democrático de Sudáfrica?", opts: ["Desmond Tutu","Nelson Mandela","Thabo Mbeki"], ans: 1 },
+];
+
+let quizIdx = 0, quizScore = 0, quizAnswered = false, quizStarted = false;
+
+function startQuiz() {
+  quizIdx = 0; quizScore = 0; quizAnswered = false; quizStarted = true;
+  document.getElementById('quiz-result-screen').classList.remove('visible');
+  document.getElementById('quiz-card').classList.remove('hidden');
+  updateScoreDisplay();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUIZ_Q[quizIdx];
+  quizAnswered = false;
+
+  document.getElementById('quiz-meta').textContent = `Pregunta ${quizIdx + 1} de ${QUIZ_Q.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  document.getElementById('btn-responder').textContent = 'Responder';
+  document.getElementById('btn-responder').disabled = true;
+
+  const prog = ((quizIdx) / QUIZ_Q.length) * 100;
+  document.getElementById('quiz-progress').style.width = prog + '%';
+
+  const container = document.getElementById('quiz-options');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-option';
+    div.innerHTML = `<span class="radio-dot"></span>${opt}`;
+    div.onclick = () => selectOption(i);
+    div.dataset.idx = i;
+    container.appendChild(div);
+  });
+}
+
+function selectOption(i) {
+  if (quizAnswered) return;
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('.quiz-option')[i].classList.add('selected');
+  document.getElementById('btn-responder').disabled = false;
+}
+
+function handleQuizAction() {
+  if (!quizAnswered) {
+    const selected = document.querySelector('.quiz-option.selected');
+    if (!selected) return;
+    quizAnswered = true;
+    const chosen = parseInt(selected.dataset.idx);
+    const correct = QUIZ_Q[quizIdx].ans;
+    const fb = document.getElementById('quiz-feedback');
+
+    document.querySelectorAll('.quiz-option').forEach(o => {
+      o.classList.add('disabled');
+      const idx = parseInt(o.dataset.idx);
+      if (idx === correct) o.classList.add('correct');
+      else if (idx === chosen && chosen !== correct) o.classList.add('wrong');
+    });
+
+    if (chosen === correct) {
+      quizScore++;
+      fb.textContent = '✓ ¡Correcto!';
+      fb.className = 'quiz-feedback correct';
+    } else {
+      fb.textContent = `✗ Incorrecto. La respuesta era: ${QUIZ_Q[quizIdx].opts[correct]}`;
+      fb.className = 'quiz-feedback wrong';
+    }
+    updateScoreDisplay();
+    document.getElementById('btn-responder').textContent =
+      quizIdx < QUIZ_Q.length - 1 ? 'Siguiente →' : 'Ver resultado';
+  } else {
+    quizIdx++;
+    if (quizIdx < QUIZ_Q.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+}
+
+function updateScoreDisplay() {
+  document.getElementById('quiz-score-display').textContent = `${quizScore} / ${QUIZ_Q.length}`;
+}
+
+function showResult() {
+  document.getElementById('quiz-card').classList.add('hidden');
+  document.getElementById('quiz-progress').style.width = '100%';
+  const screen = document.getElementById('quiz-result-screen');
+  screen.classList.add('visible');
+
+  const pct = quizScore / QUIZ_Q.length;
+  let emoji, title, msg;
+  if (pct === 1)       { emoji = '🏆'; title = '¡Perfecto!'; msg = 'Puntuación perfecta. ¡Eres un experto en geografía!'; }
+  else if (pct >= 0.7) { emoji = '🌍'; title = '¡Muy bien!'; msg = `Obtuviste ${quizScore} de ${QUIZ_Q.length}. ¡Gran conocimiento del mundo!`; }
+  else if (pct >= 0.4) { emoji = '📚'; title = 'Buen intento'; msg = `Obtuviste ${quizScore} de ${QUIZ_Q.length}. Sigue explorando el Atlas.`; }
+  else                 { emoji = '🗺️'; title = 'Sigue practicando'; msg = `Obtuviste ${quizScore} de ${QUIZ_Q.length}. ¡El mundo tiene muchas cosas por descubrir!`; }
+
+  document.getElementById('quiz-emoji').textContent = emoji;
+  document.getElementById('quiz-result-title').textContent = title;
+  document.getElementById('quiz-result-msg').textContent = msg;
+}
+</script>
+</body>
+</html>
